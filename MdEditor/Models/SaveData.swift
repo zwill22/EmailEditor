@@ -19,4 +19,26 @@ extension MarkdownDocument {
             throw EditorError.fileWriteError(filename: fileUrl.path())
         }
     }
+    
+    static func load(url: URL) throws -> MarkdownDocument {
+        guard url.startAccessingSecurityScopedResource() else {
+            throw EditorError.fileReadError(filename: url.path())
+        }
+        
+        guard let filedata = try? Data(contentsOf: url) else {
+            throw EditorError.fileReadError(filename: url.path())
+        }
+        
+        url.stopAccessingSecurityScopedResource()
+        
+        guard let content = String(data: filedata, encoding: .utf8) else {
+            throw EditorError.fileEncodingError(filename: url.path())
+        }
+        
+        let newDocument: MarkdownDocument = .init(content: content)
+        
+        newDocument.location = url
+        
+        return newDocument
+    }
 }

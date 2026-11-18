@@ -25,7 +25,7 @@ struct SaveButton: View {
 
                 dismiss()
             } catch {
-                onError(error)
+                errorHandler.handle(error)
             }
         }
     }

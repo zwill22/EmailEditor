@@ -14,24 +14,19 @@ struct MainView: View {
     private var documents: [MarkdownDocument]
 
     @State private var selection: MarkdownDocument? = nil
-    
+
     @State private var showSidebar = true
     @State private var showNewDocumentView = false
     @State private var visibility: NavigationSplitViewVisibility = .all
+    @State private var errorHandler: ErrorHandler = .init()
 
-    @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if showSidebar {
-            ToolbarItem {
-                Button {
-                    showNewDocumentView = true
-                    showSidebar = false
-                    visibility = .detailOnly
-                } label: {
-                    Image(systemName: "plus")
-                }
-            }
-        }
+        DocumentListToolbar(
+            showSidebar: $showSidebar,
+            showNewDocumentView: $showNewDocumentView,
+            visibility: $visibility,
+            errorHandler: $errorHandler
+        )
     }
 
     var body: some View {
@@ -65,10 +60,12 @@ struct MainView: View {
             if newValue == true {
                 visibility = .all
             }
-            
+
             if newValue == false {
                 visibility = .detailOnly
             }
+        }
+        .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {
         }
     }
 }
