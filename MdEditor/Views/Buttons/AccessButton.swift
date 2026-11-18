@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+public import Combine
 
 struct AccessButton: View {
     var url: URL
@@ -16,53 +17,44 @@ struct AccessButton: View {
     @State private var imported: URL? = nil
     @State private var showImporter = false
     @State private var errorDescription = ""
+    @State private var counter = 0
+    
+    let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    func checkURL(_ inputUrl: URL?) -> Bool {
-        imported = inputUrl
-
-        if let selectedUrl = inputUrl {
+    func checkURL(_ inputUrls: [URL]) -> Bool {
+        for inputUrl in inputUrls {
+            
             if inputUrl == url {
                 return true
-            } else {
-                errorDescription =
-                    "Selected URL \(selectedUrl) did not match resource url: \(url)"
-                return false
             }
-        } else {
-            errorDescription = "No URL selected!"
-            return false
         }
+        
+        errorDescription =
+                    "Resource URL \(url) not in selection"
+        
+        return false
     }
 
     private func fetchImage() {
-        print("Requesting access to scoped resource...")
+        errorDescription = ""
+        
         guard url.startAccessingSecurityScopedResource() else {
             errorDescription = "Access denied."
-            print("Access denied")
             return
         }
-
-        print("Accessing data...")
 
         guard let data = try? Data(contentsOf: url) else {
             errorDescription = "Unable to access image data"
-            print("Unable to access data")
             return
         }
 
-        print("Data acquired, converting to image")
-
         if let im = NSImage(data: data) {
-            print("NSImage generated, assigning to Image...")
             image = Image(nsImage: im)
         } else {
             errorDescription = "Could not convert image to NSImage"
-            print("Unable to convert to NSImage")
         }
 
-        print("Stopping access to url...")
         url.stopAccessingSecurityScopedResource()
-        print("Access stopped")
     }
 
     private var importedString: String {
@@ -75,28 +67,37 @@ struct AccessButton: View {
 
     var body: some View {
         VStack {
+            Text(errorDescription)
+
             Button("Request Access") {
-                print("Opening importer...")
                 showImporter = true
             }.fileImporter(
                 isPresented: $showImporter,
-                allowedContentTypes: [.image]
+                allowedContentTypes: [.image],
+                allowsMultipleSelection: true
             ) { result in
-                print("Importer closed")
                 switch result {
                 case .success(let selectedUrl):
-                    print("Importer successful: \(selectedUrl)")
                     if checkURL(selectedUrl) {
-                        print("Selected URL matches resource...")
                         fetchImage()
                     }
                 case .failure(let error):
-                    print("Imported failed")
                     errorDescription = error.localisedDescription
                 }
             }
+        }
+        .onReceive(timer) { time in
+            if counter != 5 {
+                counter += 1
+                return
+            }
             
-            Text("Errors: \(errorDescription)")
+            if image == nil {
+                fetchImage()
+            }
+        }
+        .onAppear {
+            fetchImage()
         }
     }
 }
