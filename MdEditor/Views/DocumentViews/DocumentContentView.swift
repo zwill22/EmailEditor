@@ -8,28 +8,68 @@
 import MarkdownView
 import SwiftUI
 
-struct RelativeLocalImageRenderer: MarkdownImageRenderer {
-    private func FallbackView(configuration: Configuration) -> some View {
-        Rectangle().fill(.fill).frame(width: 400, height: 300)
-            .overlay {
-                ContentUnavailableView(
-                    configuration.url.absoluteString.split(separator: "//")
-                        .last!,
-                    systemImage: "photo.artframe.circle",
-                    description: Text(configuration.alternativeText ?? "")
-                )
-            }
+struct ImageView: View {
+    var url: URL
+    var altText: String
+
+    @State private var image: Image? = nil
+
+    private func placeholder(_ content: some View) -> some View {
+        Rectangle().fill(.fill).frame(
+            minWidth: 800,
+            maxWidth: .infinity,
+            minHeight: 300
+        )
+        .overlay {
+            content
+        }
     }
 
-    func makeBody(configuration: Configuration) -> some View {
-        FallbackView(configuration: configuration)
+    private var path: String {
+        let path = url.absoluteString.split(separator: "//")
+            .last!
+
+        return String(path)
+    }
+
+    private var unavailable: some View {
+        ContentUnavailableView(
+            path,
+            systemImage: "photo.artframe.circle",
+            description: Text(altText)
+        )
+        .frame(maxWidth: .infinity)
+    }
+
+    private var fallback: some View {
+        placeholder(
+            VStack {
+                unavailable
+
+                AccessButton(url: URL(filePath: path), image: $image)
+            }.frame(maxWidth: .infinity)
+        )
+    }
+
+    var body: some View {
+        if let img = self.image {
+            img.resizable().aspectRatio(contentMode: .fit)
+        } else {
+            fallback
+        }
     }
 }
 
-struct DocumentContentView: View {
-    @AppStorage("codeTheme") private var codeTheme: CodeTheme = .xcode
-    @AppStorage("blockQuoteTheme") private var blockQuoteTheme:
-        BlockQuoteTheme = .github
+struct RelativeLocalImageRenderer: MarkdownImageRenderer {
+    func makeBody(configuration: Configuration) -> some View {
+        ImageView(
+            url: configuration.url,
+            altText: configuration.alternativeText ?? ""
+        )
+    }
+}
+
+struct ImageManager {
 
     private var regex = Regex(
         pattern:
@@ -38,17 +78,48 @@ struct DocumentContentView: View {
 
     private var renderer = RelativeLocalImageRenderer()
 
+    private func pathString(path: String?) -> String {
+        if let filepath = path {
+            return URL(filePath: filepath).standardized
+                .deletingLastPathComponent()
+                .path()
+        }
+
+        return URL(filePath: "").path()
+    }
+
+    func fixImagePath(_ content: String, path: String?) -> String {
+        let filepath = pathString(path: path)
+
+        let output =
+            regex.replace(
+                inputString: content,
+                substitutionString: "![$1](relativePath://\(filepath)$2"
+            )
+
+        print(output)
+
+        return output
+    }
+
+    var rendererRegistration: MarkdownElementRendererRegistration {
+        return .image(renderer, urlScheme: "relativePath")
+    }
+}
+
+struct DocumentContentView: View {
+    @AppStorage("codeTheme") private var codeTheme: CodeTheme = .xcode
+    @AppStorage("blockQuoteTheme") private var blockQuoteTheme:
+        BlockQuoteTheme = .github
+
     var content: String
     var path: String?
 
-    var markdownView: some View {
-        let pathString = URL(filePath: path ?? "").standardized.path()
-        
-        return MarkdownText(
-            regex.replace(
-                inputString: content,
-                substitutionString: "![$1](relativePath://\(pathString)$2"
-            )
+    private var imageManager = ImageManager()
+
+    private var markdownView: some View {
+        MarkdownText(
+            imageManager.fixImagePath(content, path: path)
         )
     }
 
@@ -64,9 +135,7 @@ struct DocumentContentView: View {
                         darkTheme: codeTheme.darkTheme
                     )
                 )
-                .markdownElementRenderer(
-                    .image(renderer, urlScheme: "relativePath")
-                )
+                .markdownElementRenderer(imageManager.rendererRegistration)
         )
     }
 
