@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CredentialsView: View {
-    var credentials: EmailCredentials
+    @Binding var credentials: EmailCredentials
 
     // Display password as 6-12 dots
     func dots() -> Int {
@@ -58,5 +58,5 @@ struct CredentialsView: View {
 }
 
 #Preview {
-    CredentialsView(credentials: EmailAccount.sample.credentials)
+    CredentialsView(credentials: .constant(EmailAccount.sample.credentials))
 }

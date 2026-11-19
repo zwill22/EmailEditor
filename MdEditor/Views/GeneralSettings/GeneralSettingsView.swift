@@ -40,6 +40,8 @@ struct GeneralSettingsView: View {
     @AppStorage("selectedColourScheme")
     private var selectedColourScheme: AppColourScheme = .system
 
+    @State private var previewText = ""
+
     var body: some View {
         HSplitView {
             Form {
@@ -51,9 +53,9 @@ struct GeneralSettingsView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                
+
                 Spacer()
-                
+
                 Section(header: Text("Markdown theme").font(.title2)) {
                     Picker("Code blocks", selection: $codeTheme) {
                         ForEach(CodeTheme.allCases) { theme in
@@ -72,7 +74,10 @@ struct GeneralSettingsView: View {
 
             }.padding()
 
-            DocumentContentView(content: settingsText)
+            DocumentContentView(content: $previewText, path: .constant(nil))
+                .onAppear {
+                    previewText = settingsText
+                }
         }
     }
 }

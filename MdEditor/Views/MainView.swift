@@ -5,14 +5,9 @@
 //  Created by Zack Williams on 21-10-2026.
 //
 
-import SwiftData
 import SwiftUI
 
 struct MainView: View {
-    @Query(sort: \MarkdownDocument.timestamp, order: .reverse)
-
-    private var documents: [MarkdownDocument]
-
     @State private var selection: MarkdownDocument? = nil
 
     @State private var showSidebar = true
@@ -32,7 +27,6 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             ListView(
-                documents: documents,
                 selection: $selection,
             )
             .toolbar(removing: visibility == .detailOnly ? .sidebarToggle : nil)
@@ -44,7 +38,8 @@ struct MainView: View {
                 NewDocumentView(showing: $showNewDocumentView).onDisappear {
                     showSidebar = true
                 }
-            } else if let document = selection {
+
+            } else if let document = Binding($selection) {
                 DocumentDetailView(
                     document: document,
                     showSidebar: $showSidebar,

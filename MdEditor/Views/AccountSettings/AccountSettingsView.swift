@@ -46,7 +46,7 @@ struct AccountSettingsView: View {
 
     @ViewBuilder
     var detailView: some View {
-        if let account = selection {
+        if let account = Binding($selection) {
             AccountDetailView(account: account)
         } else {
             ContentUnavailableView(

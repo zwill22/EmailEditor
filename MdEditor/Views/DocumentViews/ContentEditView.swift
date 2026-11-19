@@ -13,13 +13,12 @@ struct ContentEditView: View {
     @Binding var location: URL?
 
     var body: some View {
-
         HStackLayout {
             Editor(content: $content)
 
             Divider()
 
-            DocumentContentView(content: content, path: location?.path())
+            DocumentContentView(content: $content, path: $location)
         }
         .scrollDismissesKeyboard(.interactively)
     }

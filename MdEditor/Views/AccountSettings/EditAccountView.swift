@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct EditAccountView: View {
-    var account: EmailAccount
+    @Binding var account: EmailAccount
 
     @State private var valid = false
     @State private var editedAccount: EmailAccount = .emptyAccount
@@ -84,5 +84,5 @@ struct EditAccountView: View {
 }
 
 #Preview {
-    EditAccountView(account: EmailAccount.sample)
+    EditAccountView(account: .constant(EmailAccount.sample))
 }

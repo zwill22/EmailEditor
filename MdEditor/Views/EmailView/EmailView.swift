@@ -14,17 +14,17 @@ struct EmailView: View {
 
     @Query private var credentials: [EmailCredentials]
 
+    @Binding var document: MarkdownDocument
+
     @State private var selectedAccount: PersistentIdentifier? = nil
 
-    @State var document: MarkdownDocument
+    @State private var title = ""
+    @State private var preview = ""
+    @State private var includePreview = false
+    @State private var sendToMe = true
+    @State private var newAddresses: [Address] = [.init(address: "")]
 
-    @State var title = ""
-    @State var preview = ""
-    @State var includePreview = false
-    @State var sendToMe = true
-    @State var newAddresses: [Address] = [.init(address: "")]
-
-    @State var provider = TemplateProvider()
+    @State private var provider = TemplateProvider()
 
     @State private var selectedTemplate: String? = nil
     @State private var error: EditorError?
@@ -217,6 +217,6 @@ struct EmailView: View {
 }
 
 #Preview {
-    EmailView(document: .sample)
+    EmailView(document: .constant(.sample))
         .sampleDataContainer()
 }

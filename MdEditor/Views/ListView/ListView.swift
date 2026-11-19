@@ -6,11 +6,14 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ListView: View {
-    var documents: [MarkdownDocument]
+    @Query(sort: \MarkdownDocument.timestamp, order: .reverse)
+    private var documents: [MarkdownDocument]
 
     @Binding var selection: MarkdownDocument?
+    
     private var pathItems: some View {
         List(documents, id: \.self, selection: $selection) { document in
             ListItem(document: document)
@@ -44,9 +47,10 @@ struct ListView: View {
 }
 
 #Preview {
-    ListView(documents: MarkdownDocument.sampleData, selection: .constant(nil))
+    ListView(selection: .constant(nil))
+        .sampleDataContainer()
 }
 
 #Preview("No documents") {
-    ListView(documents: [], selection: .constant(nil))
+    ListView(selection: .constant(nil))
 }

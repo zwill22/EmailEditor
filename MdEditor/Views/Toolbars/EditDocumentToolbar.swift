@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct EditDocumentToolbar: ToolbarContent {
-    var document: MarkdownDocument
+    @Binding var document: MarkdownDocument
     @Binding var editing: Bool
 
     @Binding var content: String

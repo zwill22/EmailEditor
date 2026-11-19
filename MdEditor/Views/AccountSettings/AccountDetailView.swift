@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct AccountDetailView: View {
-    var account: EmailAccount
+    @Binding var account: EmailAccount
 
     @Environment(\.dismiss) private var dismiss
     @Environment(DataContainer.self) private var dataContainer
@@ -54,7 +54,7 @@ struct AccountDetailView: View {
     var body: some View {
         NavigationStack {
             List {
-                CredentialsView(credentials: account.credentials)
+                CredentialsView(credentials: $account.credentials)
 
                 Spacer()
 
@@ -65,7 +65,7 @@ struct AccountDetailView: View {
                 }
             }
             .sheet(isPresented: $editMode) {
-                EditAccountView(account: account)
+                EditAccountView(account: $account)
             }
             .frame(maxWidth: 400)
         }
@@ -73,5 +73,5 @@ struct AccountDetailView: View {
 }
 
 #Preview {
-    AccountDetailView(account: EmailAccount.sample)
+    AccountDetailView(account: .constant(EmailAccount.sample))
 }

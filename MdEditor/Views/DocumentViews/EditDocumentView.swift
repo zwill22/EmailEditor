@@ -9,7 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct EditDocumentView: View {
-    var document: MarkdownDocument
+    @Binding var document: MarkdownDocument
     @Binding var editing: Bool
 
     @State private var content: String = ""
@@ -19,7 +19,7 @@ struct EditDocumentView: View {
 
     var toolbarContent: some ToolbarContent {
         EditDocumentToolbar(
-            document: document,
+            document: $document,
             editing: $editing,
             content: $content,
             location: $location,
@@ -44,5 +44,5 @@ struct EditDocumentView: View {
 }
 
 #Preview {
-    EditDocumentView(document: .codeSample, editing: .constant(true))
+    EditDocumentView(document: .constant(.codeSample), editing: .constant(true))
 }

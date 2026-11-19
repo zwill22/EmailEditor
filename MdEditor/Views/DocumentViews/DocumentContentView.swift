@@ -18,7 +18,6 @@ struct RelativeLocalImageRenderer: MarkdownImageRenderer {
 }
 
 struct ImageManager {
-
     private var regex = Regex(
         pattern:
             "!\\[(.*)\\]\\(((?:\\.{1,2}\\/)?(?:[\\w.-]+\\/)*[\\w.-]+)"
@@ -60,14 +59,14 @@ struct DocumentContentView: View {
     @AppStorage("blockQuoteTheme") private var blockQuoteTheme:
         BlockQuoteTheme = .github
 
-    var content: String
-    var path: String?
+    @Binding var content: String
+    @Binding var path: URL?
 
     private var imageManager = ImageManager()
 
     private var markdownView: some View {
         MarkdownText(
-            imageManager.fixImagePath(content, path: path)
+            imageManager.fixImagePath(content, path: path?.path())
         )
     }
 
@@ -114,7 +113,8 @@ struct DocumentContentView: View {
 
 #Preview {
     DocumentContentView(
-        content: MarkdownDocument.sample.content
+        content: .constant(MarkdownDocument.sample.content),
+        path: .constant(nil)
     )
 }
 
