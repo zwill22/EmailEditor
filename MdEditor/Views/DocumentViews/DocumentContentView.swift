@@ -8,52 +8,6 @@
 import MarkdownView
 import SwiftUI
 
-struct RelativeLocalImageRenderer: MarkdownImageRenderer {
-    func makeBody(configuration: Configuration) -> some View {
-        ImageView(
-            url: configuration.url,
-            altText: configuration.alternativeText ?? ""
-        )
-    }
-}
-
-struct ImageManager {
-    private var regex = Regex(
-        pattern:
-            "!\\[(.*)\\]\\(((?:\\.{1,2}\\/)?(?:[\\w.-]+\\/)*[\\w.-]+)"
-    )
-
-    private var renderer = RelativeLocalImageRenderer()
-
-    private func pathString(path: String?) -> String {
-        if let filepath = path {
-            return URL(filePath: filepath).standardized
-                .deletingLastPathComponent()
-                .path()
-        }
-
-        return URL(filePath: "").path()
-    }
-
-    func fixImagePath(_ content: String, path: String?) -> String {
-        let filepath = pathString(path: path)
-
-        let output =
-            regex.replace(
-                inputString: content,
-                substitutionString: "![$1](relativePath://\(filepath)$2"
-            )
-
-        print(output)
-
-        return output
-    }
-
-    var rendererRegistration: MarkdownElementRendererRegistration {
-        return .image(renderer, urlScheme: "relativePath")
-    }
-}
-
 struct DocumentContentView: View {
     @AppStorage("codeTheme") private var codeTheme: CodeTheme = .xcode
     @AppStorage("blockQuoteTheme") private var blockQuoteTheme:
@@ -120,12 +74,14 @@ struct DocumentContentView: View {
 
 #Preview("Code Preview") {
     DocumentContentView(
-        content: MarkdownDocument.codeSample.content
+        content: .constant(MarkdownDocument.codeSample.content),
+        path: .constant(nil)
     )
 }
 
 #Preview("Quote Preview") {
     DocumentContentView(
-        content: MarkdownDocument.sampleData[4].content
+        content: .constant(MarkdownDocument.sampleData[4].content),
+        path: .constant(nil)
     )
 }
