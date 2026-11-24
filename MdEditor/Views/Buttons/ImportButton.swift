@@ -18,7 +18,6 @@ struct ImportButton: View {
     private func importFile(_ url: URL) {
         do {
             let newDocument: MarkdownDocument = try .load(url: url)
-            print(newDocument)
 
             dataContainer.context.insert(newDocument)
 

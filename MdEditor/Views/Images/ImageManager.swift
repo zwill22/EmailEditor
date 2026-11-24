@@ -5,8 +5,8 @@
 //  Created by Zack Williams on 19-11-2026.
 //
 
-import SwiftUI
 import MarkdownView
+import SwiftUI
 
 struct RelativeLocalImageRenderer: MarkdownImageRenderer {
     func makeBody(configuration: Configuration) -> some View {
@@ -44,8 +44,6 @@ struct ImageManager {
                 inputString: content,
                 substitutionString: "![$1](relativePath://\(filepath)$2"
             )
-
-        print(output)
 
         return output
     }
