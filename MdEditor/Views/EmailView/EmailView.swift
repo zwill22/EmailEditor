@@ -27,8 +27,7 @@ struct EmailView: View {
     @State private var provider = TemplateProvider()
 
     @State private var selectedTemplate: String? = nil
-    @State private var error: EditorError?
-    @State private var hasError = false
+    @State private var errorHandler: ErrorHandler = .init()
 
     @State private var showNewAccountMenu = false
 
@@ -49,11 +48,7 @@ struct EmailView: View {
 
                     dismiss()
                 } catch {
-                    self.error =
-                        error as? EditorError
-                        ?? .unexpectedError(error: error)
-
-                    self.hasError = true
+                    errorHandler.handle(error)
                 }
             }
             .disabled(
@@ -69,11 +64,7 @@ struct EmailView: View {
             openWindow(id: "htmlPreview", value: htmlString)
 
         } catch {
-            self.error =
-                error as? EditorError
-                ?? .unexpectedError(error: error)
-
-            self.hasError = true
+            errorHandler.handle(error)
         }
     }
 
@@ -109,10 +100,7 @@ struct EmailView: View {
         do {
             try provider.fetchTemplates()
         } catch {
-            self.error =
-                error as? EditorError ?? .unexpectedError(error: error)
-
-            self.hasError = true
+            errorHandler.handle(error)
         }
     }
 
@@ -207,7 +195,8 @@ struct EmailView: View {
             toolbarContent
         }
         .padding()
-        .alert(isPresented: $hasError, error: error) {}
+        .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {
+        }
         .task {
             fetchTemplates()
         }
