@@ -88,11 +88,10 @@ struct EmailView: View {
 
         return template.fill(
             title: title,
-            content: document.asHtml(),
-            previewText: document.getPreview(
-                include: includePreview,
-                text: preview
-            )
+            document: document,
+            includePreview: includePreview,
+            previewText: preview
+
         )
 
     }

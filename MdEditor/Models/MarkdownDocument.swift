@@ -58,10 +58,10 @@ class MarkdownDocument {
         }
     }
 
-    func asHtml() -> String {
+    func asHtml(style: Style) -> String {
         var generator = HtmlGenerator()
 
-        return generator.toHtml(markdown: content)
+        return generator.toHtml(markdown: content, style: style)
     }
 
     func getPreview(include: Bool, text: String) -> String {
