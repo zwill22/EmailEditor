@@ -74,6 +74,7 @@ struct EmailView: View {
         } label: {
             Text("Preview")
         }
+        .disabled(selectedTemplate == nil)
     }
 
     func buildEmail() throws -> String {
@@ -85,14 +86,14 @@ struct EmailView: View {
             fatalError("Unable to get template from provider")
         }
 
-        return try template.fill(values: [
-            "content": document.asHtml(),
-            "title": title,
-            "previewText": document.getPreview(
+        return template.fill(
+            title: title,
+            content: document.asHtml(),
+            previewText: document.getPreview(
                 include: includePreview,
                 text: preview
-            ),
-        ])
+            )
+        )
 
     }
 
@@ -175,7 +176,6 @@ struct EmailView: View {
             TextField("Subject", text: $title)
 
             HStack {
-
                 TextField("Preview", text: $preview)
                     .disabled(!includePreview)
 

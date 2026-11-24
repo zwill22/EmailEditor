@@ -14,29 +14,16 @@ class Template {
     var path: String
     var contents: String
 
-    var variables: Set<String>
+    private var requiredVariables = Set([
+        "title", "content", "previewText",
+    ])
 
-    func fill(values: [String: String]) throws -> String {
-        var keys: Set<String> = []
-
-        print(variables)
+    func fill(title: String, content: String, previewText: String) -> String {
         var output = contents
-
-        for (k, v) in values {
-            if !variables.contains(k) {
-                fatalError("Invalid template key: \(k)")
-            }
-
-            keys.insert(k)
-
-            output.replace("{{\(k)}}", with: v)
-        }
-
-        for k in variables {
-            if !keys.contains(k) {
-                fatalError("Missing template key: \(k)")
-            }
-        }
+        
+        output.replace("{{title}}", with: title)
+        output.replace("{{content}}", with: content)
+        output.replace("{{previewText}}", with: previewText)
 
         return output
     }
@@ -67,6 +54,10 @@ class Template {
 
         let templateRegex = Regex(pattern: #"\{\{(\w+)\}\}"#)
 
-        self.variables = templateRegex.extractAll(inputString: contentStr)
+        let variables = templateRegex.extractAll(inputString: contentStr)
+
+        if !requiredVariables.isSubset(of: variables) {
+            fatalError("Invalid template")
+        }
     }
 }
