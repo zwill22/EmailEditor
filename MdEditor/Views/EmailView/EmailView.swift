@@ -10,21 +10,18 @@ import SwiftUI
 
 struct EmailView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openWindow) private var openWindow
 
     @Binding var document: MarkdownDocument
 
     @State private var selectedAccount: EmailCredentials? = nil
-
+    @State private var selectedTemplate: Template? = nil
+    
     @State private var title = ""
     @State private var preview = ""
     @State private var includePreview = false
     @State private var sendToMe = true
     @State private var newAddresses: [Address] = [.init(address: "")]
 
-    @State private var provider = TemplateProvider()
-
-    @State private var selectedTemplate: String? = nil
     @State private var errorHandler: ErrorHandler = .init()
 
     @ToolbarContentBuilder
@@ -53,33 +50,9 @@ struct EmailView: View {
         }
     }
 
-    func openPreview() {
-        do {
-            let htmlString = try buildEmail()
-
-            openWindow(id: "htmlPreview", value: htmlString)
-
-        } catch {
-            errorHandler.handle(error)
-        }
-    }
-
-    var previewButton: some View {
-        Button {
-            openPreview()
-        } label: {
-            Text("Preview")
-        }
-        .disabled(selectedTemplate == nil)
-    }
-
     func buildEmail() throws -> String {
-        guard let selection = selectedTemplate else {
+        guard let template = selectedTemplate else {
             fatalError("Invalid template")
-        }
-
-        guard let template = provider.get(name: selection) else {
-            fatalError("Unable to get template from provider")
         }
 
         return template.fill(
@@ -90,14 +63,6 @@ struct EmailView: View {
 
         )
 
-    }
-
-    func fetchTemplates() {
-        do {
-            try provider.fetchTemplates()
-        } catch {
-            errorHandler.handle(error)
-        }
     }
 
     var addressSelector: some View {
@@ -114,27 +79,18 @@ struct EmailView: View {
                 .frame(minWidth: 0, maxWidth: .infinity)
         }
     }
-    }
 
     var accountMenu: some View {
         AccountPicker(selectedAccount: $selectedAccount)
     }
-    var templatePicker: some View {
-        Picker(
-            "Template",
-            selection: $selectedTemplate
-        ) {
-            ForEach(provider.templates) { template in
-                Text(template.name).tag(template.name)
-            }
-        }
-    }
+    
 
     var templateMenu: some View {
-        HStack {
-            templatePicker
-            previewButton
-        }
+        TemplateMenu(
+            selectedTemplate: $selectedTemplate,
+            errorHandler: $errorHandler,
+            buildEmail: buildEmail
+        )
     }
 
     var body: some View {
@@ -165,10 +121,6 @@ struct EmailView: View {
         .padding()
         .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {
         }
-        .task {
-            fetchTemplates()
-        }
-
     }
 
 }
