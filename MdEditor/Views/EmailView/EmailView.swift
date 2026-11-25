@@ -12,11 +12,9 @@ struct EmailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openWindow) private var openWindow
 
-    @Query private var credentials: [EmailCredentials]
-
     @Binding var document: MarkdownDocument
 
-    @State private var selectedAccount: PersistentIdentifier? = nil
+    @State private var selectedAccount: EmailCredentials? = nil
 
     @State private var title = ""
     @State private var preview = ""
@@ -28,8 +26,6 @@ struct EmailView: View {
 
     @State private var selectedTemplate: String? = nil
     @State private var errorHandler: ErrorHandler = .init()
-
-    @State private var showNewAccountMenu = false
 
     @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
@@ -118,38 +114,11 @@ struct EmailView: View {
                 .frame(minWidth: 0, maxWidth: .infinity)
         }
     }
-
-    var accountPicker: some View {
-        Picker("Email account", selection: $selectedAccount) {
-            ForEach(credentials) { account in
-                Text("\(account.name) - \(account.emailAddress.address)").tag(
-                    account.persistentModelID
-                )
-            }
-        }.pickerStyle(.automatic)
-    }
-
-    private var addAccountButton: some View {
-        Button {
-            self.showNewAccountMenu = true
-        } label: {
-            Image(systemName: "plus.circle.fill")
-        }
-        .sheet(isPresented: $showNewAccountMenu) {
-            self.showNewAccountMenu = false
-        } content: {
-            NewAccountView().navigationTitle("Add Email Account").padding()
-        }
-
     }
 
     var accountMenu: some View {
-        HStack {
-            accountPicker
-            addAccountButton
-        }
+        AccountPicker(selectedAccount: $selectedAccount)
     }
-
     var templatePicker: some View {
         Picker(
             "Template",
