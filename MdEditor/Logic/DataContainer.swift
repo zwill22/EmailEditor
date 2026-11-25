@@ -20,7 +20,8 @@ class DataContainer {
     init(includeSample: Bool = false) {
         let schema = Schema([
             MarkdownDocument.self,
-            EmailCredentials.self
+            EmailCredentials.self,
+            Template.self
         ])
 
         let modelConfiguration = ModelConfiguration(
@@ -38,6 +39,13 @@ class DataContainer {
                 loadSamples()
             }
 
+            let templateDescriptor = FetchDescriptor<Template>()
+            guard try modelContainer.mainContext.fetch(templateDescriptor).count == 0 else {
+                try context.save()
+                return
+            }
+           
+            context.insert(Template.plainTemplate)
             try context.save()
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
@@ -51,6 +59,10 @@ class DataContainer {
         
         for account in EmailCredentials.sampleData {
             context.insert(account)
+        }
+        
+        for template in Template.sampleData {
+            context.insert(template)
         }
 
     }
