@@ -15,9 +15,16 @@ class Template {
     // Identical templates should not be used for different names
     @Attribute(.unique) var templateString: String
 
-    var permenant = true
+    var permenant: Bool
 
     var style: Style
+
+    var values: [String] {
+        return [name, templateString]
+    }
+    var isEmpty: Bool {
+        name.isEmpty && templateString.isEmpty && style == .defaultStyle
+    }
 
     func fill(
         title: String,
@@ -48,17 +55,19 @@ class Template {
         return requiredVariables.isSubset(of: variables)
     }
 
-    init(name: String, template: String) {
+    init(name: String, template: String, permenant: Bool = false) {
         self.name = name
         self.templateString = template
         self.style = .defaultStyle
+        self.permenant = permenant
     }
 }
 
 extension Template {
     static var plainTemplate: Template = .init(
         name: "Plain",
-        template: DataLoader.loadPlainTemplate()
+        template: DataLoader.loadPlainTemplate(),
+        permenant: true
     )
 
     static var empty: Template = .init(name: "", template: "")
