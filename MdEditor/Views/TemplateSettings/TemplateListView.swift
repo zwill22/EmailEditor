@@ -17,7 +17,7 @@ struct TemplateListView: View {
         List(templates, id: \.self, selection: $selection) {
             template in
 
-            Text(template.name)
+            TemplateRow(template: template)
         }
     }
 }
