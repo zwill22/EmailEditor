@@ -17,6 +17,10 @@ struct SettingsView: View {
             Tab("Accounts", systemImage: "at.circle") {
                 AccountSettingsView()
             }
+            
+            Tab("Templates", systemImage: "envelope") {
+                TemplateSettingsView()
+            }
         }
         .frame(width: 800, height: 400)
         .scenePadding(.vertical)

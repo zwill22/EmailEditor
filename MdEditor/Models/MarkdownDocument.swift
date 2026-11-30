@@ -23,7 +23,7 @@ where StringType: StringProtocol {
 class MarkdownDocument {
     var content: String
     var timestamp: Date
-    
+
     var location: URL?
 
     var addresses: [Address]
@@ -73,7 +73,7 @@ class MarkdownDocument {
 
         return preview
     }
-    
+
     func fill(with other: MarkdownDocument) {
         self.content = other.content
         self.addresses = other.addresses
@@ -96,4 +96,31 @@ class MarkdownDocument {
         self.timestamp = timestamp
         self.location = nil
     }
+}
+
+extension MarkdownDocument {
+    static var example: MarkdownDocument = .init(
+        content: """
+            # Preview
+
+            This shows the current settings. Here is a quote:
+
+            > In the beginning, the Universe was created.
+            > This has made a lot of people very angry and been widely regarded as a bad move.
+
+            And some code:
+
+            ```python
+
+            class Example:
+
+                def __init__(self, value):
+                    self.value = value
+
+            k = Example(42)
+
+            print(f"k = {k}")
+            ```
+            """
+    )
 }
