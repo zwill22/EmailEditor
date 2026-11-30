@@ -12,6 +12,7 @@ struct EditTemplateContentsView: View {
     @Binding var template: Template
 
     @State private var showImporter = false
+    @State private var showImporterDialog = false
 
     @State private var errorHandler = ErrorHandler()
 
@@ -29,11 +30,29 @@ struct EditTemplateContentsView: View {
         filenameExtension: "hbs"
     )!
 
+    private var importButton: some View {
+        Button("Import") {
+            showImporter = true
+            showImporterDialog = false
+        }
+    }
+    
     private var contentLoader: some View {
-        LabeledContent("Load") {
-            Button("From file") {
-                showImporter = true
-            }.fileImporter(
+        LabeledContent("Import") {
+            Button("File", systemImage: "folder") {
+                if template.templateString.isEmpty {
+                    showImporter = true
+                } else {
+                    showImporterDialog = true
+                }
+            }
+            .confirmationDialog(
+                "Overwrite existing content?",
+                isPresented: $showImporterDialog,
+            ) {
+                importButton
+            }
+            .fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: [.html, hbs]
             ) { result in

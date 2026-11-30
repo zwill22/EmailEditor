@@ -28,7 +28,7 @@ struct NewTemplateView: View {
     }
 
     private var previewButton: some View {
-        Button("Preview") {
+        Button("Preview", systemImage: "magnifyingglass") {
             let htmlString = newTemplate.fill(
                 title: "Title",
                 document: .example,
