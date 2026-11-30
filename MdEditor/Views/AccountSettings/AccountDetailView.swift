@@ -67,7 +67,7 @@ struct AccountDetailView: View {
             .sheet(isPresented: $editMode) {
                 EditAccountView(account: $account)
             }
-            .frame(maxWidth: 400)
+            .frame(maxWidth: 432)
         }
     }
 }

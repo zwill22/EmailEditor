@@ -26,7 +26,10 @@ struct AccountListView: View {
             account in
             AccountRow(account: account)
         }
-        .frame(minWidth: 240, maxHeight: .infinity)
+        .frame(
+           minWidth: 248,
+           maxHeight: .infinity
+        )
         .overlay {
             overlayContent
         }

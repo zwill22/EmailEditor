@@ -14,25 +14,22 @@ struct AccountSettingsView: View {
     @State private var accounts: [EmailAccount] = []
     @State private var selection: EmailAccount? = nil
     @State private var showNewAccountView: Bool = false
+    @State private var refreshing: Bool = false
 
     var mailServer: any MailServer = EMailServer()
 
     func refresh() {
-        self.accounts = credentials.map({ accountCredentials in
-            EmailAccount(
-                credentials: accountCredentials,
-                server: mailServer
-            )
-        })
+        if !refreshing {
+            refreshing = true
+            self.accounts = credentials.map({ accountCredentials in
+                EmailAccount(
+                    credentials: accountCredentials,
+                    server: mailServer
+                )
+            })
 
-        self.selection = nil
-    }
-
-    var refreshButton: some View {
-        Button {
-            refresh()
-        } label: {
-            Label("Refresh", systemImage: "arrow.clockwise")
+            self.selection = nil
+            refreshing = false
         }
     }
 
@@ -64,17 +61,12 @@ struct AccountSettingsView: View {
                     selection: $selection,
                 )
 
-                HStack {
-                    if !accounts.isEmpty {
-                        refreshButton.padding()
-                    }
-                    addButton.padding()
-                }
+                addButton.padding()
             }
 
             detailView
                 .frame(
-                    minWidth: 300,
+                    minWidth: 420,
                     maxWidth: .infinity,
                     maxHeight: .infinity
                 )
