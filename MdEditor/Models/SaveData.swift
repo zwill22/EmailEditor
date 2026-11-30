@@ -7,6 +7,24 @@
 
 import Foundation
 
+func loadContent(url: URL) throws -> String {
+    guard url.startAccessingSecurityScopedResource() else {
+        throw EditorError.fileReadError(filename: url.path())
+    }
+    
+    guard let filedata = try? Data(contentsOf: url) else {
+        throw EditorError.fileReadError(filename: url.path())
+    }
+    
+    url.stopAccessingSecurityScopedResource()
+    
+    guard let content = String(data: filedata, encoding: .utf8) else {
+        throw EditorError.fileEncodingError(filename: url.path())
+    }
+    
+    return content
+}
+
 extension MarkdownDocument {
     func save() throws {
         guard let fileUrl = location else {
@@ -21,20 +39,8 @@ extension MarkdownDocument {
     }
     
     static func load(url: URL) throws -> MarkdownDocument {
-        guard url.startAccessingSecurityScopedResource() else {
-            throw EditorError.fileReadError(filename: url.path())
-        }
-        
-        guard let filedata = try? Data(contentsOf: url) else {
-            throw EditorError.fileReadError(filename: url.path())
-        }
-        
-        url.stopAccessingSecurityScopedResource()
-        
-        guard let content = String(data: filedata, encoding: .utf8) else {
-            throw EditorError.fileEncodingError(filename: url.path())
-        }
-        
+        let content = try loadContent(url: url)
+
         let newDocument: MarkdownDocument = .init(content: content)
         
         newDocument.location = url
