@@ -76,15 +76,8 @@ struct TemplateDetailView: View {
                 )
 
                 Spacer()
-
-                HTMLView(
-                    html: template.fill(
-                        title: "Title",
-                        document: .example,
-                        includePreview: false,
-                        previewText: ""
-                    )
-                ).border(.secondary)
+                
+                TemplatePreview(template: $template)
 
                 Spacer()  // Separator
 
