@@ -14,7 +14,7 @@ class Template {
     @Attribute(.unique) var name: String
     // Identical templates should not be used for different names
     @Attribute(.unique) var templateString: String
-    
+
     var permenant = true
 
     var style: Style
@@ -36,22 +36,21 @@ class Template {
         return output
     }
 
-    init(name: String, template: String) {
-        self.name = name
-        self.templateString = template
-
+    func isValid() -> Bool {
         let templateRegex = Regex(pattern: #"\{\{(\w+)\}\}"#)
 
-        let variables = templateRegex.extractAll(inputString: template)
+        let variables = templateRegex.extractAll(inputString: templateString)
 
         let requiredVariables = Set([
             "title", "content", "previewText",
         ])
 
-        if !requiredVariables.isSubset(of: variables) {
-            fatalError("Invalid template")
-        }
+        return requiredVariables.isSubset(of: variables)
+    }
 
+    init(name: String, template: String) {
+        self.name = name
+        self.templateString = template
         self.style = .defaultStyle
     }
 }
@@ -61,4 +60,6 @@ extension Template {
         name: "Plain",
         template: DataLoader.loadPlainTemplate()
     )
+
+    static var empty: Template = .init(name: "", template: "")
 }
