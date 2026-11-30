@@ -59,7 +59,7 @@ struct TemplateSettingsView: View {
     var body: some View {
         NavigationStack {
             splitView
-                .navigationTitle("Account settings")
+                .navigationTitle("Template settings")
         }
         .sheet(isPresented: $showNewTemplateView) {
             NewTemplateView()
