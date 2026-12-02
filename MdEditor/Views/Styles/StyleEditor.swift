@@ -8,13 +8,11 @@
 import SwiftUI
 
 struct StyleEditor: View {
-    @Binding var style: Style
-    
     var body: some View {
         Text("Style Editor")
     }
 }
 
 #Preview {
-    StyleEditor(style: .constant(.defaultStyle))
+    StyleEditor()
 }

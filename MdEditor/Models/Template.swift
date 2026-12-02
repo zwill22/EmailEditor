@@ -16,8 +16,6 @@ class Template {
 
     var permenant: Bool
 
-    var style: Style
-
     var values: [String] {
         return [name, templateString]
     }
@@ -27,7 +25,7 @@ class Template {
     }
     
     var allEmpty: Bool {
-        name.isEmpty && templateString.isEmpty && style == .defaultStyle
+        name.isEmpty && templateString.isEmpty
     }
 
     func fill(
@@ -38,7 +36,7 @@ class Template {
     ) -> String {
         var output = templateString
 
-        let content = document.asHtml(style: style)
+        let content = document.asHtml(style: .defaultStyle)
 
         output.replace("{{title}}", with: title)
         output.replace("{{content}}", with: content)
@@ -62,7 +60,6 @@ class Template {
     init(name: String, template: String, permenant: Bool = false) {
         self.name = name
         self.templateString = template
-        self.style = .defaultStyle
         self.permenant = permenant
     }
 }
@@ -89,7 +86,6 @@ extension Template {
     func update(other: Template) {
         self.name = other.name
         self.templateString = other.templateString
-        self.style = other.style
     }
 
     static var plainTemplate: Template = .init(

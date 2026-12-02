@@ -30,12 +30,11 @@ struct EditTemplateView: View {
     private func unchanged() -> Bool {
         return editedTemplate.name == template.name
             && editedTemplate.templateString == template.templateString
-            && editedTemplate.style == template.style
     }
 
     private func updateFn() throws {
         template.update(other: editedTemplate)
-        
+
         dataContainer.context.insert(template)
 
         try dataContainer.context.save()
@@ -51,7 +50,7 @@ struct EditTemplateView: View {
             PreviewButton(template: $editedTemplate)
                 .disabled(editedTemplate.anyEmpty)
         }
-        
+
         EditingToolbar(
             dismiss: dismissFn,
             unchanged: unchanged,
