@@ -21,7 +21,8 @@ struct TemplatePreview: View {
             )
         )
         .id(template.id)
-        .border(.secondary)
+        .border(.background)
+        .cornerRadius(12)
     }
 
 }

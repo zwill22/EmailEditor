@@ -71,12 +71,6 @@ struct TemplateDetailView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading) {
-                Label(template.name, systemImage: "envelope").font(
-                    .title
-                )
-
-                Spacer()
-                
                 TemplatePreview(template: $template)
 
                 Spacer()  // Separator
@@ -92,5 +86,6 @@ struct TemplateDetailView: View {
 }
 
 #Preview {
-    AccountDetailView(account: .constant(EmailAccount.sample))
+    TemplateDetailView(template: .constant(.plainTemplate))
+        .sampleDataContainer()
 }

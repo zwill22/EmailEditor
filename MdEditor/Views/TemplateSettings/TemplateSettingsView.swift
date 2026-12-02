@@ -52,7 +52,6 @@ struct TemplateSettingsView: View {
                     minWidth: 524,
                     maxHeight: .infinity
                 )
-                .padding(.horizontal)
         }
     }
 
