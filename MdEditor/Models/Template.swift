@@ -10,10 +10,9 @@ import SwiftData
 
 @Model
 class Template {
-    // Names should be unique
-    @Attribute(.unique) var name: String
-    // Identical templates should not be used for different names
-    @Attribute(.unique) var templateString: String
+    var name: String
+    
+    var templateString: String
 
     var permenant: Bool
 
@@ -22,7 +21,12 @@ class Template {
     var values: [String] {
         return [name, templateString]
     }
-    var isEmpty: Bool {
+    
+    var anyEmpty: Bool {
+        name.isEmpty || templateString.isEmpty
+    }
+    
+    var allEmpty: Bool {
         name.isEmpty && templateString.isEmpty && style == .defaultStyle
     }
 
@@ -64,11 +68,37 @@ class Template {
 }
 
 extension Template {
+    func isUnique(in context: ModelContext) -> Bool {
+        let predicate = #Predicate<Template> { template in
+            template.name == name || template.templateString == templateString
+        }
+
+        var descriptor = FetchDescriptor<Template>(predicate: predicate)
+        descriptor.fetchLimit = 1
+
+        do {
+            let count = try context.fetchCount(descriptor)
+            print("Count == \(count)")
+            return count == 0
+        } catch {
+            print("Failed to check for existing item: \(error)")
+            return false
+        }
+    }
+    
+    func update(other: Template) {
+        self.name = other.name
+        self.templateString = other.templateString
+        self.style = other.style
+    }
+
     static var plainTemplate: Template = .init(
         name: "Plain",
         template: DataLoader.loadPlainTemplate(),
         permenant: true
     )
 
-    static var empty: Template = .init(name: "", template: "")
+    static var blank: Template {
+        .init(name: "", template: "")
+    }
 }

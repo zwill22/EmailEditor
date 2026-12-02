@@ -12,9 +12,13 @@ struct EditTemplateContentsView: View {
     @Binding var template: Template
 
     @State private var showImporter = false
+    @State private var showStyleEditor = false
     @State private var showImporterDialog = false
 
     @State private var errorHandler = ErrorHandler()
+
+    let guidance =
+        "Templates must have unique names and have unique contents or style"
 
     private func from(url: URL) {
         do {
@@ -36,33 +40,55 @@ struct EditTemplateContentsView: View {
             showImporterDialog = false
         }
     }
-    
-    private var contentLoader: some View {
-        LabeledContent("Import") {
-            Button("File", systemImage: "folder") {
-                if template.templateString.isEmpty {
-                    showImporter = true
-                } else {
-                    showImporterDialog = true
-                }
+
+    private var loadButton: some View {
+        Button("Import", systemImage: "folder") {
+            if template.templateString.isEmpty {
+                showImporter = true
+            } else {
+                showImporterDialog = true
             }
-            .confirmationDialog(
-                "Overwrite existing content?",
-                isPresented: $showImporterDialog,
-            ) {
-                importButton
+        }
+        .confirmationDialog(
+            "Overwrite existing content?",
+            isPresented: $showImporterDialog,
+        ) {
+            importButton
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.html, hbs]
+        ) { result in
+            switch result {
+            case .success(let selectedUrl):
+                from(url: selectedUrl)
+            case .failure(let error):
+                errorHandler.handle(error)
             }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.html, hbs]
-            ) { result in
-                switch result {
-                case .success(let selectedUrl):
-                    from(url: selectedUrl)
-                case .failure(let error):
-                    errorHandler.handle(error)
-                }
-            }
+        }
+
+    }
+
+    private var styleButton: some View {
+        Button("Styles", systemImage: "paintbrush.pointed") {
+            showStyleEditor = true
+        }
+        .sheet(isPresented: $showStyleEditor) {
+            StyleEditor(style: $template.style)
+        }
+    }
+
+    private var info: some View {
+        InfoButton(message: guidance)
+    }
+
+    private var additionalOptions: some View {
+        HStack {
+            loadButton
+
+            styleButton
+
+            info
         }
     }
 
@@ -84,9 +110,7 @@ struct EditTemplateContentsView: View {
 
             }
 
-            contentLoader
-
-            StyleEditor(style: $template.style)
+            additionalOptions
         }
         .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {
         }

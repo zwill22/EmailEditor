@@ -11,15 +11,16 @@ import SwiftUI
 struct EditTemplateView: View {
     @Binding var template: Template
 
-    @State private var editedTemplate: Template = .empty
+    @State private var editedTemplate: Template = .blank
 
     @State private var errorHandler: ErrorHandler = .init()
 
     @Environment(\.dismiss) private var dismiss
     @Environment(DataContainer.self) private var dataContainer
-    
+
     private var valid: Bool {
-        return template.isValid()
+        return editedTemplate.isValid()
+            && editedTemplate.isUnique(in: dataContainer.context)
     }
 
     private func dismissFn() {
@@ -27,20 +28,30 @@ struct EditTemplateView: View {
     }
 
     private func unchanged() -> Bool {
-        return !template.hasChanges
+        return editedTemplate.name == template.name
+            && editedTemplate.templateString == template.templateString
+            && editedTemplate.style == template.style
     }
 
     private func updateFn() throws {
+        template.update(other: editedTemplate)
+        
         dataContainer.context.insert(template)
 
         try dataContainer.context.save()
     }
-    
+
     private func disableSave() -> Bool {
         return !valid || unchanged()
     }
 
+    @ToolbarContentBuilder
     var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .automatic) {
+            PreviewButton(template: $editedTemplate)
+                .disabled(editedTemplate.anyEmpty)
+        }
+        
         EditingToolbar(
             dismiss: dismissFn,
             unchanged: unchanged,
@@ -50,19 +61,15 @@ struct EditTemplateView: View {
         )
     }
 
-    private var editView: some View {
-        Form {
-            TextField("Name", text: $template.name)
-        }
-        .padding(.vertical)
-    }
-
     var body: some View {
         NavigationStack {
-            EditTemplateContentsView(template: $template)
+            EditTemplateContentsView(template: $editedTemplate)
                 .toolbar {
                     toolbarContent
                 }
+        }
+        .onAppear {
+            editedTemplate.update(other: template)
         }
         .padding()
     }

@@ -11,33 +11,23 @@ import SwiftUI
 struct NewTemplateView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(DataContainer.self) private var dataContainer
-    @Environment(\.openWindow) private var openWindow
 
-    @State private var newTemplate: Template = .empty
-    @State private var valid = false
+    @State private var newTemplate: Template = .blank
 
-    private func validate() {
-        self.valid = newTemplate.isValid()
+    private var valid: Bool {
+        return newTemplate.isValid()
+            && newTemplate.isUnique(in: dataContainer.context)
     }
 
     private var resetButton: some View {
         Button("Reset", systemImage: "arrow.counterclockwise") {
-            self.newTemplate = .empty
+            newTemplate = .blank
         }
-        .disabled(newTemplate.isEmpty)
+        .disabled(newTemplate.allEmpty)
     }
 
     private var previewButton: some View {
-        Button("Preview", systemImage: "magnifyingglass") {
-            let htmlString = newTemplate.fill(
-                title: "Title",
-                document: .example,
-                includePreview: false,
-                previewText: ""
-            )
-
-            openWindow(id: "htmlPreview", value: htmlString)
-        }.disabled(!valid)
+        PreviewButton(template: $newTemplate).disabled(!valid)
     }
 
     private var cancelButton: some View {
@@ -67,7 +57,7 @@ struct NewTemplateView: View {
         }
 
         ToolbarItem(placement: .automatic) {
-            previewButton
+            PreviewButton(template: $newTemplate)
         }
 
         ToolbarItem(placement: .cancellationAction) {
@@ -82,9 +72,6 @@ struct NewTemplateView: View {
     var body: some View {
         NavigationStack {
             EditTemplateContentsView(template: $newTemplate)
-                .onChange(of: newTemplate.values) {
-                    validate()
-                }
                 .toolbar {
                     toolbarContent
                 }
