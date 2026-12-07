@@ -13,7 +13,10 @@ struct SettingsView: View {
             Tab("General", systemImage: "gear") {
                 GeneralSettingsView()
             }
-            
+           
+            Tab("View", systemImage: "magnifyingglass.circle") {
+                ViewSettingsView()
+            }
             Tab("Accounts", systemImage: "at.circle") {
                 AccountSettingsView()
             }
