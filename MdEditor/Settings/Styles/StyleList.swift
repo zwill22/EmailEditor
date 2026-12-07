@@ -15,9 +15,9 @@ struct StyleList: View {
 
     var body: some View {
         List(styles, id: \.self, selection: $selection) {
-            template in
+            style in
 
-            Text("Style name")
+            Text(style.name)
         }
     }
 }

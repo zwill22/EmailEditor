@@ -38,6 +38,7 @@ struct StyleSettings: View {
                 StyleList(
                     selection: $selection,
                 )
+                .frame(width: 240)
 
                 addButton.padding()
             }
