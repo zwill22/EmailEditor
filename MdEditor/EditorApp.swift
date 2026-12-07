@@ -25,6 +25,9 @@ struct EditorApp: App {
                 )
         }
         .windowResizability(.contentSize)
+        .commands {
+            CommandContent()
+        }
 
         WindowGroup("Preview Window", id: "htmlPreview", for: String.self) {
             $htmlString in

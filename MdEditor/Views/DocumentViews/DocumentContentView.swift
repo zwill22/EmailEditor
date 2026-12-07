@@ -26,18 +26,21 @@ struct DocumentContentView: View {
 
     @ViewBuilder
     var markdownTextView: some View {
-        AnyView(
-            markdownView
-                .markdownTableStyle(.github)
-                .markdownBlockQuoteStyle(blockQuoteTheme.style)
-                .markdownCodeBlockStyle(
-                    .default(
-                        lightTheme: codeTheme.lightTheme,
-                        darkTheme: codeTheme.darkTheme
+        ZoomView {
+            AnyView(
+                markdownView
+                    .markdownTableStyle(.github)
+                    .markdownBlockQuoteStyle(blockQuoteTheme.style)
+                    .markdownCodeBlockStyle(
+                        .default(
+                            lightTheme: codeTheme.lightTheme,
+                            darkTheme: codeTheme.darkTheme
+                        )
                     )
-                )
-                .markdownElementRenderer(imageManager.rendererRegistration)
-        )
+                    .markdownElementRenderer(imageManager.rendererRegistration)
+            )
+        }
+
     }
 
     var body: some View {

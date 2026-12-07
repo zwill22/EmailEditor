@@ -11,16 +11,16 @@ struct Editor: View {
     @Binding var content: String
 
     var body: some View {
-        TextEditor(text: $content)
-            .multilineTextAlignment(.leading)
-            .scrollContentBackground(.hidden)
-            .foregroundColor(.primary)
-            .background(Color.clear)
-            .font(.title3)
-            .frame(
-                maxHeight: .infinity
-            )
-            .padding()
+        ZoomView {
+            TextEditor(text: $content)
+                .multilineTextAlignment(.leading)
+                .scrollContentBackground(.hidden)
+                .foregroundColor(.primary)
+                .background(Color.clear)
+                .font(.default)
+                .frame(maxHeight: .infinity)
+                .padding()
+        }
     }
 }
 

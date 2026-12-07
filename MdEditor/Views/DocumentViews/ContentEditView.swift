@@ -13,7 +13,7 @@ struct ContentEditView: View {
     @Binding var location: URL?
 
     var body: some View {
-        HStackLayout {
+        HStackLayout(alignment: .top) {
             Editor(content: $content)
 
             Divider()
