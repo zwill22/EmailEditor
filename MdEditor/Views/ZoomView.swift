@@ -8,17 +8,21 @@
 import SwiftUI
 
 struct ZoomView<Content>: View where Content: View {
-    @AppStorage("scale") private var scale: Double = 1.0
+    @AppStorage("zoom") private var zoom: Int = 120
+
+    var scaleFactor: CGFloat {
+        CGFloat(zoom) / 100
+    }
 
     var content: Content
 
     var body: some View {
-        ZoomLayout(zoom: scale) {
+        ZoomLayout(zoom: scaleFactor) {
             content
-                .scaleEffect(scale, anchor: .topLeading)
+                .scaleEffect(scaleFactor, anchor: .topLeading)
         }
     }
-    
+
     init(content: () -> Content) {
         self.content = content()
     }

@@ -8,21 +8,25 @@
 import SwiftUI
 
 struct CommandContent: Commands {
-    @AppStorage("scale") private var scale: Double = 1.2
+    @AppStorage("zoom") var zoom: Int = 120
+    @AppStorage("zoomIncrement") var zoomIncrement: Int = 10
+    @AppStorage("minZoom") var minZoom: Int = 10
+    @AppStorage("maxZoom") var maxZoom: Int = 200
+    @AppStorage("defaultZoom") var defaultZoom: Int = 120
     
     @ViewBuilder
     private var viewMenu: some View {
         Button("Zoom in", systemImage: "plus.magnifyingglass") {
-            scale = scale * 1.1
+            zoom = min(zoom + zoomIncrement, maxZoom)
         }.keyboardShortcut("+")
         
         Button("Zoom out", systemImage: "minus.magnifyingglass") {
-            scale = scale / 1.1
+            zoom = max(zoom - zoomIncrement, minZoom)
         }.keyboardShortcut("-")
         
         
         Button("Default zoom", systemImage: "text.magnifyingglass") {
-            scale = 1.2
+            zoom = defaultZoom
         }
     }
     
