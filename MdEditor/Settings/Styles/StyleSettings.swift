@@ -8,10 +8,10 @@
 import SwiftData
 import SwiftUI
 
-struct StyleSettingsView: View {
+struct StyleSettings: View {
     @State private var selection: Style? = nil
     @State private var showNewStyleView: Bool = false
-    
+
     var addButton: some View {
         Button {
             showNewStyleView = true
@@ -35,7 +35,7 @@ struct StyleSettingsView: View {
     var splitView: some View {
         HSplitView {
             VStack {
-                StyleListView(
+                StyleList(
                     selection: $selection,
                 )
 
@@ -66,7 +66,6 @@ struct StyleSettingsView: View {
 }
 
 #Preview {
-    StyleSettingsView()
+    StyleSettings()
         .sampleDataContainer()
 }
-

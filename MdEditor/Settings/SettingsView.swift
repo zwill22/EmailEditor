@@ -11,22 +11,22 @@ struct SettingsView: View {
     var body: some View {
         TabView {
             Tab("General", systemImage: "gear") {
-                GeneralSettingsView()
+                GeneralSettings()
             }
            
             Tab("View", systemImage: "magnifyingglass.circle") {
-                ViewSettingsView()
+                ViewSettings()
             }
             Tab("Accounts", systemImage: "at.circle") {
-                AccountSettingsView()
+                AccountSettings()
             }
             
             Tab("Templates", systemImage: "envelope") {
-                TemplateSettingsView()
+                TemplateSettings()
             }
             
             Tab("Styles", systemImage: "paintbrush.pointed") {
-                StyleSettingsView()
+                StyleSettings()
             }
         }
         .frame(width: 800, height: 400)

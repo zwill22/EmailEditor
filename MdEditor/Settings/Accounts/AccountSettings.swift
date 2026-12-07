@@ -8,7 +8,7 @@
 import SwiftData
 import SwiftUI
 
-struct AccountSettingsView: View {
+struct AccountSettings: View {
     @Query private var credentials: [EmailCredentials]
 
     @State private var accounts: [EmailAccount] = []
@@ -56,7 +56,7 @@ struct AccountSettingsView: View {
     var splitView: some View {
         HSplitView {
             VStack {
-                AccountListView(
+                AccountList(
                     accounts: $accounts,
                     selection: $selection,
                 )
@@ -96,10 +96,6 @@ struct AccountSettingsView: View {
 }
 
 #Preview {
-    AccountSettingsView(mailServer: PreviewServer.valid)
+    AccountSettings(mailServer: PreviewServer.valid)
         .sampleDataContainer()
-}
-
-#Preview("No accounts") {
-    AccountSettingsView()
 }

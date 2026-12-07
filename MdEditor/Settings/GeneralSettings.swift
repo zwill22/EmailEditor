@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct GeneralSettingsView: View {
+struct GeneralSettings: View {
     @AppStorage("blockQuoteTheme")
     private var blockQuoteTheme: BlockQuoteTheme = .github
 
@@ -63,5 +63,5 @@ struct GeneralSettingsView: View {
 }
 
 #Preview {
-    GeneralSettingsView()
+    GeneralSettings()
 }

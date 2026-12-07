@@ -8,9 +8,9 @@
 import SwiftData
 import SwiftUI
 
-struct StyleListView: View {
+struct StyleList: View {
     @Query private var styles: [Style]
-    
+
     @Binding var selection: Style?
 
     var body: some View {
@@ -23,7 +23,7 @@ struct StyleListView: View {
 }
 
 #Preview {
-    StyleListView(
+    StyleList(
         selection: .constant(nil)
     )
     .sampleDataContainer()

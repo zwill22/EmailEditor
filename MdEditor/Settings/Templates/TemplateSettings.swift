@@ -8,7 +8,7 @@
 import SwiftData
 import SwiftUI
 
-struct TemplateSettingsView: View {
+struct TemplateSettings: View {
     @State private var selection: Template? = nil
     @State private var showNewTemplateView: Bool = false
 
@@ -68,6 +68,6 @@ struct TemplateSettingsView: View {
 }
 
 #Preview {
-    TemplateSettingsView()
+    TemplateSettings()
         .sampleDataContainer()
 }

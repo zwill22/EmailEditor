@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct AccountListView: View {
+struct AccountList: View {
     @Binding var accounts: [EmailAccount]
     @Binding var selection: EmailAccount?
 
@@ -37,7 +37,7 @@ struct AccountListView: View {
 }
 
 #Preview {
-    AccountListView(
+    AccountList(
         accounts: .constant(EmailAccount.sampleData),
         selection: .constant(nil)
     )
