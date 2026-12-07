@@ -21,6 +21,10 @@ struct SettingsView: View {
             Tab("Templates", systemImage: "envelope") {
                 TemplateSettingsView()
             }
+            
+            Tab("Styles", systemImage: "paintbrush.pointed") {
+                StyleSettingsView()
+            }
         }
         .frame(width: 800, height: 400)
         .scenePadding(.vertical)

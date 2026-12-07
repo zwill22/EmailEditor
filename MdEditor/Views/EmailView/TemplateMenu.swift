@@ -62,7 +62,7 @@ struct TemplateMenu: View {
 }
 
 private func buildEmail() throws -> String {
-    return MarkdownDocument.codeSample.asHtml(style: .defaultStyle)
+    return MarkdownDocument.codeSample.asHtml(style: .default)
 }
 
 #Preview {

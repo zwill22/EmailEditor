@@ -9,15 +9,16 @@ import SwiftUI
 
 struct TemplatePreview: View {
     @Binding var template: Template
+    @Binding var style: Style
 
     var body: some View {
-
         HTMLView(
             html: template.fill(
-                title: "Title",
+                title: "",
                 document: .example,
                 includePreview: false,
-                previewText: ""
+                previewText: "",
+                style: style
             )
         )
         .id(template.id)
@@ -28,5 +29,8 @@ struct TemplatePreview: View {
 }
 
 #Preview {
-    TemplatePreview(template: .constant(.plainTemplate))
+    TemplatePreview(
+        template: .constant(.plainTemplate),
+        style: .constant(.default)
+    )
 }

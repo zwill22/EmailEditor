@@ -28,7 +28,7 @@ struct EditorApp: App {
 
         WindowGroup("Preview Window", id: "htmlPreview", for: String.self) {
             $htmlString in
-            HTMLView(html: htmlString ?? "")
+            HTMLPreview(html: htmlString ?? "")
                 .preferredColorScheme(selectedColourScheme.resolve())
         }
 

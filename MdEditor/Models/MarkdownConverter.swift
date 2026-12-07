@@ -22,7 +22,9 @@ struct HtmlGenerator {
 
         for (k, v) in modifiers {
 
-            let styleString = style.getString(k)
+            guard let styleString = style.get(k) else {
+                fatalError("Key \(k) not in style")
+            }
 
             let modifier = Modifier(target: v) { html, markdown in
                 return html.replacingOccurrences(

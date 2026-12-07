@@ -32,11 +32,12 @@ class Template {
         title: String,
         document: MarkdownDocument,
         includePreview: Bool,
-        previewText: String
+        previewText: String,
+        style: Style = .default
     ) -> String {
         var output = templateString
 
-        let content = document.asHtml(style: .defaultStyle)
+        let content = document.asHtml(style: style)
 
         output.replace("{{title}}", with: title)
         output.replace("{{content}}", with: content)

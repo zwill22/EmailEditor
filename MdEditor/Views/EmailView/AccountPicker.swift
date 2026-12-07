@@ -38,7 +38,7 @@ struct AccountPicker: View {
         .sheet(isPresented: $showNewAccountMenu) {
             self.showNewAccountMenu = false
         } content: {
-            NewAccountView().navigationTitle("Add Email Account").padding()
+            NewAccountView().padding()
         }
 
     }

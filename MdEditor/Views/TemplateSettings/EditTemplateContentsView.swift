@@ -26,7 +26,7 @@ struct EditTemplateContentsView: View {
             showStyleEditor = true
         }
         .sheet(isPresented: $showStyleEditor) {
-            StyleEditor()
+            StyleEditor(style: .constant(.default))
         }
     }
 

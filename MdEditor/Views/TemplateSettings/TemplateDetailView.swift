@@ -71,7 +71,7 @@ struct TemplateDetailView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading) {
-                TemplatePreview(template: $template)
+                TemplatePreview(template: $template, style: .constant(.default))
 
                 Spacer()  // Separator
 

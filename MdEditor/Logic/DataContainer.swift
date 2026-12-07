@@ -21,7 +21,8 @@ class DataContainer {
         let schema = Schema([
             MarkdownDocument.self,
             EmailCredentials.self,
-            Template.self
+            Template.self,
+            Style.self
         ])
 
         let modelConfiguration = ModelConfiguration(
@@ -46,6 +47,7 @@ class DataContainer {
             }
            
             context.insert(Template.plainTemplate)
+            context.insert(Style.default)
             try context.save()
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
@@ -64,7 +66,9 @@ class DataContainer {
         for template in Template.sampleData {
             context.insert(template)
         }
-
+        
+        context.insert(Style.default)
+        context.insert(Style.none)
     }
 }
 
