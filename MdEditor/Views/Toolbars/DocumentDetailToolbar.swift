@@ -11,7 +11,7 @@ import SwiftUI
 struct DocumentDetailToolbar: ToolbarContent {
     @State private var showConfirmation = false
 
-    var document: MarkdownDocument
+    @Binding var document: MarkdownDocument
     @Binding var editMode: Bool
     @Binding var showSidebar: Bool
     @Binding var showSendMenu: Bool

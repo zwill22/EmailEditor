@@ -34,7 +34,7 @@ struct DocumentDetailView: View {
 
     private var toolbarContent: some ToolbarContent {
         DocumentDetailToolbar(
-            document: document,
+            document: $document,
             editMode: $editMode,
             showSidebar: $showSidebar,
             showSendMenu: $showSendMenu

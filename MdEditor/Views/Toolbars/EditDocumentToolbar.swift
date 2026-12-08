@@ -38,6 +38,10 @@ struct EditDocumentToolbar: ToolbarContent {
     }
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .automatic) {
+            ExportButton(document: $document, errorHandler: $errorHandler)
+        }
+        
         EditingToolbar(
             dismiss: dismiss,
             unchanged: unchanged,
