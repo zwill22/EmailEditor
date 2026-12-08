@@ -15,7 +15,8 @@ struct EmailView: View {
 
     @State private var selectedAccount: EmailCredentials? = nil
     @State private var selectedTemplate: Template? = nil
-    
+    @State private var selectedStyle: Style? = nil
+
     @State private var title = ""
     @State private var preview = ""
     @State private var includePreview = false
@@ -55,14 +56,17 @@ struct EmailView: View {
             fatalError("Invalid template")
         }
 
+        guard let style = selectedStyle else {
+            fatalError("No style selected")
+        }
+
         return template.fill(
             title: title,
             document: document,
             includePreview: includePreview,
-            previewText: preview
-
+            previewText: preview,
+            style: style
         )
-
     }
 
     var addressSelector: some View {
@@ -83,11 +87,11 @@ struct EmailView: View {
     var accountMenu: some View {
         AccountPicker(selectedAccount: $selectedAccount)
     }
-    
 
     var templateMenu: some View {
-        TemplateMenu(
+        TemplateStyleMenu(
             selectedTemplate: $selectedTemplate,
+            selectedStyle: $selectedStyle,
             errorHandler: $errorHandler,
             buildEmail: buildEmail
         )
@@ -122,7 +126,6 @@ struct EmailView: View {
         .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {
         }
     }
-
 }
 
 #Preview {

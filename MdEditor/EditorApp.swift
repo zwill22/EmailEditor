@@ -29,7 +29,7 @@ struct EditorApp: App {
             CommandContent()
         }
 
-        WindowGroup("Preview Window", id: "htmlPreview", for: String.self) {
+        WindowGroup("Preview", id: "htmlPreview", for: String.self) {
             $htmlString in
             HTMLPreview(html: htmlString ?? "")
                 .preferredColorScheme(selectedColourScheme.resolve())

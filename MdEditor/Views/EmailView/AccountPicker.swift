@@ -24,9 +24,13 @@ struct AccountPicker: View {
                     "\(account.name) - \(account.emailAddress.address)"
                 )
                 .tag(account as EmailCredentials)
+                .frame(minWidth: 260, alignment: .leading)
             }
-        }.pickerStyle(.automatic)
-            .frame(maxWidth: .infinity)
+            
+            if credentials.isEmpty && selectedAccount == nil {
+                Text("").frame(minWidth: 260)
+            }
+        }
     }
 
     private var addAccountButton: some View {

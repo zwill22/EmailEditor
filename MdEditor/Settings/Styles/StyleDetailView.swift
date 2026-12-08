@@ -68,6 +68,23 @@ struct StyleDetailView: View {
         }
     }
 
+    private func scrollText(_ text: String) -> some View {
+        ScrollView(.horizontal) {
+            Text(text).foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.bottom)
+        }
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        scrollText("<code style=\"\(style.code)\">")
+
+        scrollText("<pre style=\"\(style.pre)\">")
+
+        scrollText("<blockquote style=\"\(style.blockquote)\">")
+    }
+
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading) {
@@ -75,6 +92,10 @@ struct StyleDetailView: View {
                     template: .constant(.plainTemplate),
                     style: $style
                 )
+
+                Spacer()
+
+                details
 
                 Spacer()  // Separator
 
