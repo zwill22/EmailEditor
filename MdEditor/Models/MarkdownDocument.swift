@@ -82,6 +82,51 @@ class MarkdownDocument {
         self.location = other.location
     }
 
+    func send(using details: SendDetails) throws {
+        let email = try details.build(document: self)
+
+        let account = try details.getAccount()
+
+        var addresses = details.addresses.map { address in
+            address.address
+        }
+
+        guard let credentials = details.credentials else {
+            fatalError("No credentials in details")
+        }
+
+        if details.sendToMe {
+            addresses.append(credentials.emailAddress.address)
+        }
+
+        let emailDetails = EmailDetails(
+            text: content,
+            email: email,
+            addresses: addresses,
+            subject: details.title
+        )
+
+        var err: EditorError? = nil
+
+        Task {
+            do {
+                try await account.send(details: emailDetails)
+            } catch {
+                err = EditorError.sendEmailError(error: error)
+            }
+        }
+
+        if let error = err {
+            throw error
+        }
+    
+        
+        subject = details.title
+        details.addresses.forEach { address in
+            self.addresses.append(address)
+        }
+    }
+
     init(
         content: String = "",
         addresses: [String] = [],

@@ -9,67 +9,16 @@ import SwiftData
 import SwiftUI
 
 struct EmailView: View {
-    @Environment(\.dismiss) private var dismiss
-
     @Binding var document: MarkdownDocument
 
-    @State private var selectedAccount: EmailCredentials? = nil
-    @State private var selectedTemplate: Template? = nil
-    @State private var selectedStyle: Style? = nil
-
-    @State private var title = ""
-    @State private var preview = ""
-    @State private var includePreview = false
-    @State private var sendToMe = true
-    @State private var newAddresses: [Address] = [.init(address: "")]
-
+    @State private var details: SendDetails = .init()
     @State private var errorHandler: ErrorHandler = .init()
 
-    @ToolbarContentBuilder
-    var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel", systemImage: "xmark") {
-                dismiss()
-            }
-        }
-
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Send", systemImage: "paperplane.fill") {
-                // Send message
-
-                do {
-                    let _ = try buildEmail()
-
-                    dismiss()
-                } catch {
-                    errorHandler.handle(error)
-                }
-            }
-            .disabled(
-                title.isEmpty && newAddresses.allSatisfy({ $0.address.isEmpty })
-            )
-        }
+    private var toolbarContent: some ToolbarContent {
+        EmailToolbar(document: $document, details: $details)
     }
 
-    func buildEmail() throws -> String {
-        guard let template = selectedTemplate else {
-            fatalError("Invalid template")
-        }
-
-        guard let style = selectedStyle else {
-            fatalError("No style selected")
-        }
-
-        return template.fill(
-            title: title,
-            document: document,
-            includePreview: includePreview,
-            previewText: preview,
-            style: style
-        )
-    }
-
-    var addressSelector: some View {
+    private var addressSelector: some View {
         Section {
             if !document.addresses.isEmpty {
                 Divider()
@@ -79,19 +28,23 @@ struct EmailView: View {
                 Divider()
             }
 
-            AddressEditor(addresses: $newAddresses)
+            AddressEditor(addresses: $details.addresses)
                 .frame(minWidth: 0, maxWidth: .infinity)
         }
     }
 
-    var accountMenu: some View {
-        AccountPicker(selectedAccount: $selectedAccount)
+    private var accountMenu: some View {
+        AccountPicker(selectedAccount: $details.credentials)
     }
 
-    var templateMenu: some View {
+    private func buildEmail() throws -> String {
+        try details.build(document: document)
+    }
+
+    private var templateMenu: some View {
         TemplateStyleMenu(
-            selectedTemplate: $selectedTemplate,
-            selectedStyle: $selectedStyle,
+            selectedTemplate: $details.template,
+            selectedStyle: $details.style,
             errorHandler: $errorHandler,
             buildEmail: buildEmail
         )
@@ -101,13 +54,14 @@ struct EmailView: View {
         Form {
             accountMenu
 
-            TextField("Subject", text: $title)
+            TextField("Subject", text: $details.title)
 
             HStack {
-                TextField("Preview", text: $preview)
-                    .disabled(!includePreview)
+                TextField("Preview", text: $details.previewText)
+                    .disabled(!details.includePreview)
 
-                Toggle("Include Preview", isOn: $includePreview).labelsHidden()
+                Toggle("Include Preview", isOn: $details.includePreview)
+                    .labelsHidden()
                     .toggleStyle(.switch)
             }
 
@@ -115,7 +69,7 @@ struct EmailView: View {
 
             Divider()
 
-            Toggle("Send to me", isOn: $sendToMe)
+            Toggle("Send to me", isOn: $details.sendToMe)
 
             templateMenu.padding(.top)
         }

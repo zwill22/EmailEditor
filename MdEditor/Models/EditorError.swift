@@ -12,6 +12,7 @@ enum EditorError: Error {
     case fileReadError(filename: String)
     case fileWriteError(filename: String)
     case missingStyleAttributes
+    case sendEmailError(error: Error)
     case serverConnectionError(server: String, port: Int)
     case serverLoginError(name: String)
     case unexpectedError(error: Error)
@@ -34,6 +35,10 @@ extension EditorError: LocalisedError {
             )
         case .missingStyleAttributes:
             return localisedString("Attribute missing from style")
+        case .sendEmailError(let error):
+            return localisedString(
+                "Error sending email: \(error.localisedDescription)"
+            )
         case .serverConnectionError(let server, let port):
             return localisedString(
                 "Unable to connect with email server: \(server):\(port)"

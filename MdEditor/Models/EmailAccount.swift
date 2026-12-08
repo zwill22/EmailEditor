@@ -33,6 +33,10 @@ class EmailAccount: Identifiable {
             return false
         }
     }
+    
+    func send(details: EmailDetails) async throws {
+        try await mailServer.send(credentials: credentials, emailDetails: details)
+    }
 
     init(
         credentials: EmailCredentials,
