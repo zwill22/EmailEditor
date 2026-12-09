@@ -11,7 +11,8 @@ import SwiftUI
 struct DocumentDetailView: View {
     @State private var editMode = false
     @State private var showSendMenu = false
-
+    @State private var errorHandler: ErrorHandler = .init()
+    
     @Binding var document: MarkdownDocument
     @Binding var showSidebar: Bool
 
@@ -37,7 +38,8 @@ struct DocumentDetailView: View {
             document: $document,
             editMode: $editMode,
             showSidebar: $showSidebar,
-            showSendMenu: $showSendMenu
+            showSendMenu: $showSendMenu,
+            errorHandler: $errorHandler
         )
     }
 
@@ -62,6 +64,7 @@ struct DocumentDetailView: View {
                         showSidebar = true
                     }
             }
+            .alert(isPresented: $errorHandler.hasError, error: errorHandler.error) {}
         }
     }
 }

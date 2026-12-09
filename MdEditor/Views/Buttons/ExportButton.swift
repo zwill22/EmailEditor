@@ -7,32 +7,32 @@
 
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
-struct ExportButton: View {
+struct ReExportButton: View {
     @Binding var document: MarkdownDocument
     @Binding var errorHandler: ErrorHandler
 
     @State private var showFileExporter = false
 
-    @Environment(DataContainer.self) private var dataContainer
+    private var image: String {
+        document.location == nil
+            ? "externaldrive.badge.xmark" : "externaldrive.badge.checkmark"
+    }
 
-    private var resaveButton: some View {
-        Button("Save", systemImage: "externaldrive") {
+    var body: some View {
+        Button("Save", systemImage: image) {
             do {
                 try document.save()
             } catch {
-                errorHandler.handle(error)
+                showFileExporter = true
             }
-        }
-    }
-
-    private var saveAsButton: some View {
-        Button("Save to folder", systemImage: "plus.rectangle.on.folder") {
-            showFileExporter = true
         }
         .fileExporter(
             isPresented: $showFileExporter,
-            document: document
+            document: document,
+            contentType: .markdown,
+            defaultFilename: document.filename
         ) { result in
             switch result {
             case .success(let url):
@@ -41,13 +41,33 @@ struct ExportButton: View {
                 errorHandler.handle(error)
             }
         }
+        .disabled(document.location == nil)
+
     }
+}
+
+struct ExportAsButton: View {
+    @Binding var document: MarkdownDocument
+    @Binding var errorHandler: ErrorHandler
+
+    @State private var showFileExporter = false
 
     var body: some View {
-        if document.location != nil {
-            resaveButton
-        } else {
-            saveAsButton
+        Button("Save to folder", systemImage: "externaldrive.badge.plus") {
+            showFileExporter = true
+        }
+        .fileExporter(
+            isPresented: $showFileExporter,
+            document: document,
+            contentType: .markdown,
+            defaultFilename: document.filename
+        ) { result in
+            switch result {
+            case .success(let url):
+                document.location = url
+            case .failure(let error):
+                errorHandler.handle(error)
+            }
         }
     }
 }

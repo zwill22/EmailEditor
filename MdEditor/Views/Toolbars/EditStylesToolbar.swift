@@ -27,7 +27,8 @@ struct EditStylesToolbar: ToolbarContent {
         dataContainer.context.insert(style)
 
         try dataContainer.context.save()
-
+        
+        dismissFn()
     }
 
     private func unchanged() -> Bool {

@@ -58,6 +58,10 @@ class MarkdownDocument {
         }
     }
 
+    var filename: String {
+        location?.lastPathComponent ?? "document.md"
+    }
+
     func asHtml(style: Style) -> String {
         var generator = HtmlGenerator()
 
@@ -119,8 +123,7 @@ class MarkdownDocument {
         if let error = err {
             throw error
         }
-    
-        
+
         subject = details.title
         details.addresses.forEach { address in
             self.addresses.append(address)

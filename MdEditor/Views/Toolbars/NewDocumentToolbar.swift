@@ -30,6 +30,10 @@ struct NewDocumentToolbar: ToolbarContent {
         dataContainer.context.insert(newDocument)
 
         try dataContainer.context.save()
+        
+        if newDocument.location != nil {
+            try newDocument.save()
+        }
 
         dismiss()
     }
@@ -39,7 +43,7 @@ struct NewDocumentToolbar: ToolbarContent {
     }
 
     private var exportButton: some View {
-        ExportButton(document: $newDocument, errorHandler: $errorHandler)
+        ExportAsButton(document: $newDocument, errorHandler: $errorHandler)
     }
 
     private var cancelButton: some View {

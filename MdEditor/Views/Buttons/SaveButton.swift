@@ -22,8 +22,6 @@ struct SaveButton: View {
         Button("Save", role: .confirm) {
             do {
                 try update()
-
-                dismiss()
             } catch {
                 errorHandler.handle(error)
             }

@@ -15,6 +15,7 @@ struct DocumentDetailToolbar: ToolbarContent {
     @Binding var editMode: Bool
     @Binding var showSidebar: Bool
     @Binding var showSendMenu: Bool
+    @Binding var errorHandler: ErrorHandler
 
     @Environment(\.dismiss) private var dismiss
     @Environment(DataContainer.self) private var dataContainer
@@ -47,6 +48,10 @@ struct DocumentDetailToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .automatic) {
             editButton
+        }
+        
+        ToolbarItem {
+            ExportAsButton(document: $document, errorHandler: $errorHandler)
         }
 
         ToolbarItem(placement: .destructiveAction) {
