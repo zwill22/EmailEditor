@@ -8,19 +8,29 @@
 import SwiftUI
 
 struct Editor: View {
+    @AppStorage("zoom") private var zoom: Int = 120
+    
     @Binding var content: String
+    
+    private var factor: CGFloat {
+        return CGFloat(Double(zoom) / 100.0)
+    }
+    
+    private var font: Font {
+        let f = Font.body
+        
+        return f.scaled(by: factor)
+    }
 
     var body: some View {
-        ZoomView {
             TextEditor(text: $content)
                 .multilineTextAlignment(.leading)
                 .scrollContentBackground(.hidden)
                 .foregroundColor(.primary)
                 .background(Color.clear)
-                .font(.default)
+                .font(font)
                 .frame(maxHeight: .infinity)
                 .padding()
-        }
     }
 }
 
